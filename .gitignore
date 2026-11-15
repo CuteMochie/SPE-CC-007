@@ -1,0 +1,16 @@
+# delete md
+*.md
+
+# without README.md
+!README.md
+
+# ignore
+*session*
+*.json
+*.log
+
+# trash files
+node_modules/
+.DS_Store
+__pycache__/
+.env
