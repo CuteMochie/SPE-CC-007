@@ -22,6 +22,20 @@ def build_pilot_matrix() -> list[dict]:
     ]
 
 
+def build_main_matrix() -> list[dict]:
+    """Full factor matrix: 4 request scales x 3 load regimes (light, saturated, overloaded)."""
+    matrix: list[dict] = []
+    for num_requests in (50, 100, 250, 500):
+        for arrival_interval in (0.04, 0.02, 0.01):
+            matrix.append({
+                "num_requests": num_requests,
+                "arrival_interval": arrival_interval,
+                "processing_delay": 0.02,
+                "network_delay": 0.001,
+            })
+    return matrix
+
+
 def run_suite(
     modes: list[str],
     matrix: list[dict],
@@ -81,21 +95,25 @@ def run_suite(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--modes", nargs="+", default=["synchronous", "asynchronous"])
+    parser.add_argument("--suite", choices=["pilot", "main"], default="pilot")
+    parser.add_argument("--modes", nargs="+", default=["synchronous", "coroutine"])
     parser.add_argument("--repetitions", type=int, default=3)
-    parser.add_argument("--output", type=Path, default=Path("benchmarks/results/raw_pilot.csv"))
+    parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--strict", action="store_true", help="Disable stub fallback for missing async module")
     args = parser.parse_args()
 
+    matrix = build_main_matrix() if args.suite == "main" else build_pilot_matrix()
+    output = args.output or Path(f"benchmarks/results/raw_{args.suite}.csv")
+
     rows = run_suite(
         modes=args.modes,
-        matrix=build_pilot_matrix(),
+        matrix=matrix,
         repetitions=args.repetitions,
-        output_csv=args.output,
+        output_csv=output,
         allow_stub=not args.strict,
     )
     invalid = sum(1 for r in rows if not r["is_valid"])
-    print(f"Completed {len(rows)} runs ({invalid} invalid). Saved to {args.output}")
+    print(f"Completed {len(rows)} runs ({invalid} invalid). Saved to {output}")
 
 
 if __name__ == "__main__":
