@@ -141,8 +141,21 @@ def run_sync(config: Optional[Mapping[str, Any] | SyncNetworkConfig] = None) -> 
     shared = {"created": {}, "trace": [], "latencies": [], "queue_waits": [],
               "sent": 0, "received": 0, "delivered": 0, "delivered_to_app": 0,
               "processed": 0, "acks": 0, "max_queue_length": 0}
-    sim = Simulation(SimulationOptions(end_time=horizon, dispatcher="sequential", bucket_width=cfg.bucket_width),
-                     models={"Source": _Source, "Socket": _Socket, "Application": _Application})
+    full_horizon = max(
+        horizon,
+        (cfg.num_requests - 1) * cfg.arrival_interval
+        + cfg.num_requests * cfg.processing_delay
+        + 2 * cfg.network_delay
+    )
+
+    bucket_width = max(
+        cfg.bucket_width or 0.001,
+        full_horizon * 2.0 / 1024
+    )
+
+    sim = Simulation(SimulationOptions(end_time=horizon, dispatcher="sequential", bucket_width=bucket_width),
+                    models={"Source": _Source, "Socket": _Socket, "Application": _Application})
+
     for model, lp_id in (("Source", SOURCE), ("Socket", SOCKET), ("Application", APPLICATION)):
         sim.create_lp(lp_id, model, cfg=cfg, shared=shared)
     cpu_start, wall_start = process_time(), perf_counter()

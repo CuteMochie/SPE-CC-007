@@ -45,6 +45,28 @@ class SyncNetworkExperimentTests(unittest.TestCase):
         self.assertGreaterEqual(result["median_latency"], 0.0)
         self.assertGreaterEqual(result["p95_latency"], 0.0)
 
+    def test_event_trace_causal_ordering(self):
+        result = run_sync({"num_requests": 100})
+        trace = result["event_trace"]
+        timestamps = [ts for ts, _, _ in trace]
+
+        self.assertEqual(timestamps, sorted(timestamps))
+        self.assertEqual(len(trace), 500)
+        self.assertEqual(result["acks_received"], 100)
+
+    def test_light_workload_has_no_queue_wait(self):
+        result = run_sync({
+            "num_requests": 50,
+            "arrival_interval": 0.04,
+            "processing_delay": 0.02,
+            "network_delay": 0.001,
+        })
+
+        self.assertEqual(result["acks_received"], 50)
+        self.assertEqual(result["max_queue_length"], 0)
+        self.assertAlmostEqual(result["mean_queue_wait"], 0.0)
+        self.assertAlmostEqual(result["mean_latency"], 0.022)
+        self.assertAlmostEqual(result["simulation_time"], 1.982)
 
 if __name__ == "__main__":
     unittest.main()
