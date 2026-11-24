@@ -1,0 +1,21 @@
+T36 main run, 25/11/2026 Asia/Saigon
+Team commit: ea791b5c796a18feb3129b526ef5fdf3779061c1
+Working tree: clean
+Python 3.12.10 on Windows 11. Environment and run timestamp in raw_main.meta.json.
+
+From SPE-CC-007:
+python -m benchmarks.run_experiments --suite main --repetitions 5 --strict --output ../results/t36-ea791b5/raw_main.csv
+Exit 0. Completed 120 runs (0 runner-invalid).
+python -m unittest discover -s tests -v
+Exit 0. Ran 16 tests, OK (7 sync and 9 async).
+
+Both commands ran outside the sandbox with authorization for local asyncio loopback initialization. A sandboxed asyncio initialization probe stalled, as in the prior local review. Code/runtime loop policy was left at its default.
+
+Reproduce from the repo root:
+python validation/t36/t36_compare.py validation/t36/raw_main.csv --output-dir validation/t36-rerun
+
+Design: 12 configurations, 5 repetitions per mode/configuration, strict real adapters. No explicit cutoff or warm-up. Seed labels 1 through 5 do not drive RNG.
+
+SHA-256:
+Fresh raw_main.csv: 67192FD4B55587D31682AFE2207F3D1048A67A62F2BD46A90023D5F644EC740A
+validation/t36/t36_compare.py: 54806B7598E881EDA1E8681FD7D2B9FE3ED0E577F3462FFC88CEA6BA51ECF37E
