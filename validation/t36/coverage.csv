@@ -1,0 +1,3 @@
+source,mode,runs,reference_matches,incomplete_runs
+validation\t36\raw_main.csv,synchronous,60,60,0
+validation\t36\raw_main.csv,coroutine,60,60,0
