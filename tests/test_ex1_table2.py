@@ -37,7 +37,6 @@ class _ScriptedLP(BkSysCoLogicalProcess):
 
 
 def _loop_with_scripts(end_time, *scripts):
-    # The framework's circular ladder buckets need a width appropriate to the horizon.
     loop = BkSysCoEventLoop(end_time=end_time, bucket_width=1.0)
     trace, processes = [], []
     for lp_id, script in enumerate(scripts, 1):
@@ -69,7 +68,6 @@ def _observe_network_run(run_id, end_time):
 
     async def observe_run(loop, max_iterations=None):
         statistics = await original_run(loop, max_iterations)
-        # Inspect shutdown before asyncio.run can cancel any remaining tasks.
         tasks = loop._lp_coroutines
         shutdown["completed"] = {
             lp_id for lp_id, task in tasks.items()
@@ -204,7 +202,6 @@ class EX1DEV3Verification(unittest.TestCase):
         self.assertEqual(len(deliveries), 100)
         self.assertEqual(deliveries.keys(), completions.keys())
 
-        # A fixed service duration lets the trace reveal each service interval.
         tolerance = 1e-12
         service_times = sorted((end - cfg["processing_delay"], end) for end in completions.values())
         for rid, end in completions.items():
@@ -234,7 +231,6 @@ class EX1DEV3Verification(unittest.TestCase):
 
         async def check_shutdown():
             statistics = await loop._run_async(max_iterations=100)
-            # Check while the surrounding asyncio loop is still running.
             self.assertIsNotNone(waiting_task)
             self.assertTrue(waiting_task.cancelled())
             return statistics
@@ -306,7 +302,6 @@ class EX1DEV3Verification(unittest.TestCase):
         self.assertEqual(result["acks_received"], 1)
         self.assertEqual(result["failed"], 2)
 
-    # wait_for_event currently leaves cancelled futures registered at cutoff.
     @unittest.expectedFailure
     def test_scenario_cutoff_clears_event_waiters(self):
         _, _, _, shutdown = _observe_network_run("ex1-cutoff-waiters", end_time=0.375)
