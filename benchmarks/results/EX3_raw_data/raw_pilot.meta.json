@@ -1,0 +1,12 @@
+{
+  "timestamp_utc": "2026-11-26T04:35:00.194721+00:00",
+  "python_version": "3.14.0 (tags/v3.14.0:ebf955d, Oct  7 2025, 10:15:03) [MSC v.1944 64 bit (AMD64)]",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "processor": "Intel64 Family 6 Model 167 Stepping 1, GenuineIntel",
+  "modes": [
+    "synchronous",
+    "coroutine"
+  ],
+  "repetitions": 3,
+  "total_runs": 12
+}
