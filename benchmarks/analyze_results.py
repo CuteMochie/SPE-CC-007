@@ -72,8 +72,8 @@ def analyze(input_csv: Path, out_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--input", type=Path, default=Path("benchmarks/results/raw_main.csv"))
-    parser.add_argument("--out-dir", type=Path, default=Path("benchmarks/results/analysis"))
+    parser.add_argument("--input", type=Path, default=Path("benchmarks/results/EX3_raw_data/raw_main.csv"))
+    parser.add_argument("--out-dir", type=Path, default=Path("benchmarks/results/analysis/EX3_charts"))
     args = parser.parse_args()
     analyze(args.input, args.out_dir)
 
